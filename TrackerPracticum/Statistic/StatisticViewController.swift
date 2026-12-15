@@ -1,19 +1,17 @@
 //
-//  ViewController.swift
+//  StatisticViewController.swift
 //  TrackerPracticum
 //
 //  Created by Konstantin on 27.10.2026.
 //
-
 import UIKit
+import Foundation
 
-class ViewController: UIViewController {
-
+final class StatisticViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Do any additional setup after loading the view.
+        
     }
-
-
+    
+    
 }
-
