@@ -12,13 +12,13 @@ final class TrackerCell: UICollectionViewCell {
     //MARK: Variables
     static let identifier = "TrackerCell"
     
-    var trackerId: UUID?
-    let cardView = UIView()
-    let plusButton = UIButton()
-    let dayLabel = UILabel()
-    lazy var stackView = UIStackView(arrangedSubviews: [dayLabel, plusButton])
-    let smileLabel = UILabel()
-    let titleLabel = UILabel()
+    private var trackerId: UUID?
+    private let cardView = UIView()
+    private let plusButton = UIButton()
+    private let dayLabel = UILabel()
+    private lazy var stackView = UIStackView(arrangedSubviews: [dayLabel, plusButton])
+    private let smileLabel = UILabel()
+    private let titleLabel = UILabel()
     
     weak var delegate: TrackerCellDelegate?
     
