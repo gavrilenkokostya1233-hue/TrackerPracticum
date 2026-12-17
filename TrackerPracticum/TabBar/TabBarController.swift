@@ -12,6 +12,7 @@ final class TabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        let appearance = UITabBarAppearance()
         let trackerVC = TrackersViewController()
         let statisticVC = StatisticViewController()
         let trackerNav = UINavigationController(rootViewController: trackerVC)
@@ -29,5 +30,10 @@ final class TabBarController: UITabBarController {
             image: UIImage(named: "TabBarLogoStatistic"),
             selectedImage: nil
         )
+        
+        appearance.configureWithOpaqueBackground()
+        appearance.shadowColor = .systemGray4
+        tabBar.standardAppearance = appearance
+        tabBar.scrollEdgeAppearance = appearance
     }
 }

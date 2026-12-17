@@ -7,21 +7,22 @@
 
 import UIKit
 
-class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayout, UICollectionViewDataSource {
+final class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayout, UICollectionViewDataSource {
 
-    let collectionViewTrackers = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+    private let collectionViewTrackers = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
     
-    var categories: [TrackerCategory] = []
-    var completedTrackers: [TrackerRecord] = []
-    var visibleCategories: [TrackerCategory] = []
+    private var currentDate = Date()
+    private var categories: [TrackerCategory] = []
+    private var completedTrackers: [TrackerRecord] = []
+    private var visibleCategories: [TrackerCategory] = []
     
-    let config = UIImage.SymbolConfiguration(weight: .bold)
-    let container = UIView()
-    let trackersLabel = UILabel()
-    let imageStarView = UIImageView(image: UIImage(named: "Star"))
-    let descriptionLabel = UILabel()
-    let dataLabel = UILabel()
-    let searchTextField = UITextField()
+    private let config = UIImage.SymbolConfiguration(weight: .bold)
+    private let container = UIView()
+    private let trackersLabel = UILabel()
+    private let imageStarView = UIImageView(image: UIImage(named: "Star"))
+    private let descriptionLabel = UILabel()
+    private let dataLabel = UILabel()
+    private let searchTextField = UITextField()
     lazy var stackView1 = UIStackView(
         arrangedSubviews: [trackersLabel, searchTextField]
     )
@@ -34,6 +35,7 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        searchTextField.delegate = self
         setupStackView1()
         setupStackView2()
         setupDataPicker()
@@ -51,6 +53,7 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
     }
     
     @objc func datePickerChanged() {
+        currentDate = datePicker.date
         updateDateLabel()
         updateVisibleCategories()
         updatePlaceholder()
@@ -100,10 +103,10 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
     }
     
     // MARK: updateVisibleCategories
-    func updateVisibleCategories() {
+    private func updateVisibleCategories() {
         let day = Calendar.current.component(
             .weekday,
-            from: datePicker.date
+            from: currentDate
         )
         
         var result: [TrackerCategory] = []
@@ -163,6 +166,9 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
         
         dataLabel.translatesAutoresizingMaskIntoConstraints = false
         datePicker.translatesAutoresizingMaskIntoConstraints = false
+        container.backgroundColor = .systemGray6
+        container.layer.cornerRadius = 8
+        container.clipsToBounds = true
         dataLabel.topAnchor
             .constraint(equalTo: container.topAnchor).isActive = true
         dataLabel.bottomAnchor
@@ -186,13 +192,14 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
                 equalToConstant: 34
             ).isActive = true
         dataLabel.textAlignment = .center
+        
     }
     
     // MARK: UpdateDateLabel
-    @objc func updateDateLabel() {
+    @objc private func updateDateLabel() {
         let formatter = DateFormatter()
         formatter.dateFormat = "dd.MM.yy"
-        dataLabel.text = formatter.string(from: datePicker.date)
+        dataLabel.text = formatter.string(from: currentDate)
         collectionViewTrackers.reloadData()
         
     }
@@ -202,18 +209,22 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
             customView: container
         )
         
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
+        let addButton = UIBarButtonItem(
             image: UIImage(systemName: "plus", withConfiguration: config),
             style: .plain,
             target: self,
             action: #selector(addTrackerTapped)
         )
+        addButton.tintColor = .black
+        navigationItem.leftBarButtonItem = addButton
+        
     }
     
     // MARK: SetupDataPicker
     private func setupDataPicker() {
         datePicker.datePickerMode = .date
         datePicker.preferredDatePickerStyle = .compact
+        datePicker.locale = Locale(identifier: "ru_RU")
         datePicker.alpha = 0.02
         datePicker
             .addTarget(
@@ -235,6 +246,8 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
         searchTextField.leftView = magnifier
         searchTextField.leftViewMode = .unlessEditing
         searchTextField.placeholder = " Поиск"
+        searchTextField.backgroundColor = .systemGray6
+        searchTextField.layer.cornerRadius = 16
         
         stackView1.topAnchor
             .constraint(
@@ -245,6 +258,7 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
             .constraint(equalTo: view.leadingAnchor, constant: 16).isActive = true
         stackView1.trailingAnchor
             .constraint(equalTo: view.trailingAnchor, constant: -16).isActive = true
+        searchTextField.heightAnchor.constraint(equalToConstant: 36).isActive = true
         stackView1.spacing = 7
         stackView1.axis = .vertical
     }
@@ -266,13 +280,14 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
         
     }
     
+    // MARK: updatePlaceholder
     private func updatePlaceholder() {
         stackView2.isHidden = !visibleCategories.isEmpty
     }
 
     
     // MARK: AddTrackerTapped
-    @objc func addTrackerTapped() {
+    @objc private func addTrackerTapped() {
         let vc = NewTrackerModalView()
         vc.delegate = self
         present(UINavigationController(rootViewController: vc), animated: true)
@@ -298,7 +313,7 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
         return head
     }
     
-    internal func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
         return CGSize(width: 19, height: 19)
     }
     
@@ -326,7 +341,7 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
             where: {Calendar.current
                 .isDate(
                     $0.date,
-                    inSameDayAs: datePicker.date
+                    inSameDayAs: currentDate
                 ) && tracker.id == $0.trackerId
             })
         cell.delegate = self
@@ -360,10 +375,10 @@ class TrackersViewController: UIViewController, UICollectionViewDelegateFlowLayo
     }
 }
 
-// MARK: Extension TrackersViewController
+// MARK: Extensions TrackersViewController
 extension TrackersViewController: TrackerCellDelegate {
     func didTapPlus(id: UUID) {
-        let date = datePicker.date
+        let date = currentDate
         let result = Calendar.current.compare(
             date,
             to: Date(),
@@ -404,5 +419,12 @@ extension TrackersViewController: NewTrackerDelegate {
         updateVisibleCategories()   
         updatePlaceholder()
         collectionViewTrackers.reloadData()
+    }
+}
+
+extension TrackersViewController: UITextFieldDelegate {
+    func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
+        textField.resignFirstResponder()
+        return true 
     }
 }

@@ -33,6 +33,8 @@ final class SheduleModalViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        navigationItem.hidesBackButton = true
+        view.backgroundColor = .systemBackground
         title = "Расписание"
         view.backgroundColor = .white
         setupDoneButton()
@@ -43,7 +45,10 @@ final class SheduleModalViewController: UIViewController {
     private func setupTableView() {
         view.addSubview(tableView)
         tableView.translatesAutoresizingMaskIntoConstraints = false
+        tableView.layer.cornerRadius = 16
+        tableView.separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
         tableView.rowHeight = 75
+        tableView.separatorColor = .systemGray4  
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "DayCell")
         tableView.dataSource = self
         NSLayoutConstraint.activate([
@@ -51,7 +56,8 @@ final class SheduleModalViewController: UIViewController {
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor
-                .constraint(equalTo: doneButton.topAnchor, constant: -16)
+                .constraint(equalTo: doneButton.topAnchor, constant: 0),
+            tableView.heightAnchor.constraint(equalToConstant: 525)
         ])
     }
     
@@ -96,12 +102,18 @@ extension SheduleModalViewController: UITableViewDataSource {
         let cell = tableView.dequeueReusableCell(withIdentifier: "DayCell", for: indexPath)
         let day = Weekday.allCases[indexPath.row]
         cell.textLabel?.text = day.title
+        cell.backgroundColor = UIColor(white: 0.95, alpha: 1.0)
 
         let daySwitch = UISwitch()
         daySwitch.tag = indexPath.row
         daySwitch.isOn = selectedDays.contains(day)
         daySwitch.addTarget(self, action: #selector(switchChanged), for: .valueChanged)
         cell.accessoryView = daySwitch
+        let isLast = indexPath.row == 6
+        cell.separatorInset = UIEdgeInsets(
+            top: 0, left: 16, bottom: 0,
+            right: isLast ? 500 : 16 
+        )
         return cell
     }
 }

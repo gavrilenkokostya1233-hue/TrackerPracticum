@@ -29,14 +29,17 @@ final class NewTrackerModalView: UIViewController {
     }()
     
     lazy var settingsStackView = UIStackView(
-        arrangedSubviews: [categoryButton, separatorLabel, sheduleButton])
+        arrangedSubviews: [categoryButton, sheduleButton])
     lazy var createTrackerStackView = UIStackView(
         arrangedSubviews: [cancelButton, createButton])
+    
+    // MARK: ViewDidLoad
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        
         nameTextField.delegate = self
+        nameTextField.returnKeyType = .done
+        view.backgroundColor = .systemBackground
+        
         title = "Новая привычка"
         setupNameTextField()
         setupSettingStackView()
@@ -109,8 +112,13 @@ final class NewTrackerModalView: UIViewController {
     private func setupSettingStackView() {
         let sheduleArrow = setupArrow()
         let categoryArrow = setupArrow()
+        var categoryConfig = UIButton.Configuration.plain()
+        var sheduleConfig = UIButton.Configuration.plain()
+        
+        
         
         view.addSubview(settingsStackView)
+        sheduleButton.addSubview(separatorLabel)
         categoryButton.addSubview(categoryArrow)
         sheduleButton.addSubview(sheduleArrow)
         settingsStackView.translatesAutoresizingMaskIntoConstraints = false
@@ -118,30 +126,38 @@ final class NewTrackerModalView: UIViewController {
         settingsStackView.backgroundColor = UIColor(white: 0.95, alpha: 1.0)
         settingsStackView.clipsToBounds = true
         settingsStackView.layer.cornerRadius = 12
-        sheduleButton.setTitle("Расписание", for: .normal)
-        categoryButton.setTitle("Категория", for: .normal)
-        categoryButton.setTitleColor(.black, for: .normal)
-        sheduleButton.setTitleColor(.black, for: .normal)
+        categoryConfig.title = "Категория"
+        categoryConfig.baseForegroundColor = .black
+        categoryConfig.contentInsets = NSDirectionalEdgeInsets(
+            top: 0,
+            leading: 16,
+            bottom: 0,
+            trailing: 16
+        )
+        sheduleConfig.title = "Расписание"
+        sheduleConfig.baseForegroundColor = .black
+        sheduleConfig.contentInsets = NSDirectionalEdgeInsets(
+            top: 0,
+            leading: 16,
+            bottom: 0,
+            trailing: 16
+        )
+        sheduleButton.configuration = sheduleConfig
+        categoryButton.configuration = categoryConfig
         sheduleButton.contentHorizontalAlignment = .leading
         categoryButton.contentHorizontalAlignment = .leading
         settingsStackView.topAnchor
             .constraint(
                 equalTo: nameTextField.bottomAnchor,
-                constant: 30
+                constant: 24
             ).isActive = true
         settingsStackView.leadingAnchor
-            .constraint(equalTo: view.leadingAnchor, constant: 30).isActive = true 
+            .constraint(equalTo: view.leadingAnchor, constant: 16).isActive = true 
         settingsStackView.trailingAnchor
-            .constraint(equalTo: view.trailingAnchor, constant: -30).isActive = true 
+            .constraint(equalTo: view.trailingAnchor, constant: -16).isActive = true 
         sheduleButton.heightAnchor
             .constraint(equalToConstant: 75).isActive = true
         categoryButton.heightAnchor.constraint(equalToConstant: 75).isActive = true 
-        sheduleButton
-            .addTarget(
-                self,
-                action: #selector(sheduleTapped),
-                for: .touchUpInside
-            )
         
         categoryArrow.centerYAnchor
             .constraint(
@@ -156,14 +172,20 @@ final class NewTrackerModalView: UIViewController {
                 equalTo: sheduleButton.trailingAnchor,
                 constant: -16
             ).isActive = true
-        separatorLabel.heightAnchor
-            .constraint(equalToConstant: 1).isActive = true
         separatorLabel.trailingAnchor
             .constraint(
-                equalTo: settingsStackView.trailingAnchor,
+                equalTo: sheduleButton.trailingAnchor,
                 constant: -16
-            ).isActive = true 
-        
+            ).isActive = true
+        separatorLabel.leadingAnchor
+            .constraint(
+                equalTo: sheduleButton.leadingAnchor,
+                constant: 16
+            ).isActive = true
+        separatorLabel.topAnchor
+            .constraint(equalTo: sheduleButton.topAnchor).isActive = true
+        separatorLabel.heightAnchor
+            .constraint(equalToConstant: 1).isActive = true
         
     }
     
@@ -172,6 +194,8 @@ final class NewTrackerModalView: UIViewController {
         view.addSubview(nameTextField)
         nameTextField.translatesAutoresizingMaskIntoConstraints = false
         nameTextField.placeholder = "Введите название трекера"
+        nameTextField.backgroundColor = .systemGray6
+        nameTextField.layer.cornerRadius = 16
         nameTextField.topAnchor
             .constraint(
                 equalTo: view.safeAreaLayoutGuide.topAnchor,
@@ -187,6 +211,7 @@ final class NewTrackerModalView: UIViewController {
                 equalTo: view.trailingAnchor,
                 constant: -30
             ).isActive = true
+        nameTextField.heightAnchor.constraint(equalToConstant: 75).isActive = true
         
     }
     
@@ -223,6 +248,11 @@ extension NewTrackerModalView: UITextFieldDelegate {
         let newLength = currentText.count - range.length + string.count
         return newLength <= 38
     }
+    
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        textField.resignFirstResponder()
+        return true 
+    }
 }
 
 extension NewTrackerModalView: SheduleDelegate {
@@ -231,3 +261,4 @@ extension NewTrackerModalView: SheduleDelegate {
         updateCreateButton()
     }
 }
+
