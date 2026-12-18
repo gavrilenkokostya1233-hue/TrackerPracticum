@@ -13,6 +13,30 @@ protocol NewTrackerDelegate: AnyObject {
 
 final class NewTrackerModalView: UIViewController {
     
+    private let emojis = ["🙂", "😻", "🌺", "🐶", "❤️", "😱",
+                          "😇", "😡", "🥶", "🤔", "🙌", "🍔",
+                          "🥦", "🏓", "🥇", "🎸", "🏝️", "😪"]
+    
+    private let colors: [UIColor] = [
+        UIColor(hex: 0xFD4C49), UIColor(hex: 0xFF881E), UIColor(hex: 0x007BFA),
+        UIColor(hex: 0x6E44FE), UIColor(hex: 0x33CF69), UIColor(hex: 0xE66DD4),
+        UIColor(hex: 0xF9D4D4), UIColor(hex: 0x34A7FE), UIColor(hex: 0x46E69D),
+        UIColor(hex: 0x35347C), UIColor(hex: 0xFF674D), UIColor(hex: 0xFF99CC),
+        UIColor(hex: 0xF6C48B), UIColor(hex: 0x7994F5), UIColor(hex: 0x832CF1),
+        UIColor(hex: 0xAD56DA), UIColor(hex: 0x8D72E6), UIColor(hex: 0x2FD058)
+    ]
+    
+    private let scrollView = UIScrollView()
+    private let contentView = UIView()
+    
+    private var selectedEmojiIndex: Int?
+    private var selectedColorIndex: Int?
+
+    private let emojiTitleLabel = UILabel()
+    private let colorTitleLabel = UILabel()
+    private lazy var emojiCollection = makeCollection()
+    private lazy var colorCollection = makeCollection()
+    
     weak var delegate: NewTrackerDelegate?
     private var selectedDays: [Weekday] = []
     private let createButton = UIButton()
@@ -38,14 +62,32 @@ final class NewTrackerModalView: UIViewController {
         
         nameTextField.delegate = self
         title = "Новая привычка"
+        setupCreateTrackersStackView()
+        setupScrollView()
         setupNameTextField()
         setupSettingStackView()
-        setupCreateTrackersStackView()
+        setupSelectionCollections()
         createButton.isEnabled = false
         nameTextField.addTarget(self, action: #selector(updateCreateButton), for: .editingChanged)
         sheduleButton.addTarget(self, action: #selector(sheduleTapped), for: .touchUpInside)
         createButton.addTarget(self, action: #selector(createTapped), for: .touchUpInside)
+        let toolbar = UIToolbar(frame: CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 44))
+            let flexible = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+            let done = UIBarButtonItem(
+                barButtonSystemItem: .done,
+                target: self,
+                action: #selector(didTapDone)
+            )
+            toolbar.items = [flexible, done]
+            toolbar.sizeToFit()
+
+            nameTextField.inputAccessoryView = toolbar
         
+        
+    }
+    
+    @objc private func didTapDone() {
+        view.endEditing(true)
     }
     
     @objc func cancelTapped() {
@@ -110,7 +152,7 @@ final class NewTrackerModalView: UIViewController {
         let sheduleArrow = setupArrow()
         let categoryArrow = setupArrow()
         
-        view.addSubview(settingsStackView)
+        contentView.addSubview(settingsStackView)
         categoryButton.addSubview(categoryArrow)
         sheduleButton.addSubview(sheduleArrow)
         settingsStackView.translatesAutoresizingMaskIntoConstraints = false
@@ -130,9 +172,9 @@ final class NewTrackerModalView: UIViewController {
                 constant: 30
             ).isActive = true
         settingsStackView.leadingAnchor
-            .constraint(equalTo: view.leadingAnchor, constant: 30).isActive = true 
+            .constraint(equalTo: contentView.leadingAnchor, constant: 30).isActive = true 
         settingsStackView.trailingAnchor
-            .constraint(equalTo: view.trailingAnchor, constant: -30).isActive = true 
+            .constraint(equalTo: contentView.trailingAnchor, constant: -30).isActive = true 
         sheduleButton.heightAnchor
             .constraint(equalToConstant: 75).isActive = true
         categoryButton.heightAnchor.constraint(equalToConstant: 75).isActive = true 
@@ -167,27 +209,80 @@ final class NewTrackerModalView: UIViewController {
         
     }
     
+    private func makeCollection() -> UICollectionView {
+        let layout = UICollectionViewFlowLayout()
+        layout.itemSize = CGSize(width: 52, height: 52)
+        layout.minimumInteritemSpacing = 0
+        layout.minimumLineSpacing = 0
+        let collection = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collection.isScrollEnabled = false
+        collection.backgroundColor = .clear
+        collection.translatesAutoresizingMaskIntoConstraints = false
+        collection.dataSource = self
+        collection.delegate = self
+        return collection
+    }
+    
+    // MARK: setupSelectionCollections
+    private func setupSelectionCollections() {
+        emojiTitleLabel.text = "Emoji"
+        colorTitleLabel.text = "Цвет"
+        [emojiTitleLabel, colorTitleLabel].forEach {
+            $0.font = .boldSystemFont(ofSize: 19)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview($0)
+        }
+        contentView.addSubview(emojiCollection)
+        contentView.addSubview(colorCollection)
+        emojiCollection.register(EmojiCell.self, forCellWithReuseIdentifier: EmojiCell.identifier)
+        colorCollection.register(ColorCell.self, forCellWithReuseIdentifier: ColorCell.identifier)
+
+        NSLayoutConstraint.activate([
+            emojiTitleLabel.topAnchor.constraint(equalTo: settingsStackView.bottomAnchor, constant: 32),
+            emojiTitleLabel.leadingAnchor
+                .constraint(equalTo: contentView.leadingAnchor, constant: 30),
+
+            emojiCollection.topAnchor.constraint(equalTo: emojiTitleLabel.bottomAnchor, constant: 16),
+            emojiCollection.leadingAnchor
+                .constraint(equalTo: contentView.leadingAnchor, constant: 30),
+            emojiCollection.trailingAnchor
+                .constraint(equalTo: contentView.trailingAnchor, constant: -30),
+            emojiCollection.heightAnchor.constraint(equalToConstant: 156),
+
+            colorTitleLabel.topAnchor.constraint(equalTo: emojiCollection.bottomAnchor, constant: 24),
+            colorTitleLabel.leadingAnchor
+                .constraint(equalTo: contentView.leadingAnchor, constant: 30),
+
+            colorCollection.topAnchor.constraint(equalTo: colorTitleLabel.bottomAnchor, constant: 16),
+            colorCollection.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
+            colorCollection.leadingAnchor
+                .constraint(equalTo: contentView.leadingAnchor, constant: 30),
+            colorCollection.trailingAnchor
+                .constraint(equalTo: contentView.trailingAnchor, constant: -30),
+            colorCollection.heightAnchor.constraint(equalToConstant: 156)
+        ])
+    }
+    
     //MARK: setupNameTextField
     private func setupNameTextField() {
-        view.addSubview(nameTextField)
+        contentView.addSubview(nameTextField)
         nameTextField.translatesAutoresizingMaskIntoConstraints = false
         nameTextField.placeholder = "Введите название трекера"
         nameTextField.topAnchor
             .constraint(
-                equalTo: view.safeAreaLayoutGuide.topAnchor,
+                equalTo: contentView.topAnchor,
                 constant: 24
             ).isActive = true
         nameTextField.leadingAnchor
             .constraint(
-                equalTo: view.leadingAnchor,
+                equalTo: contentView.leadingAnchor,
                 constant: 30
             ).isActive = true
         nameTextField.trailingAnchor
             .constraint(
-                equalTo: view.trailingAnchor,
+                equalTo: contentView.trailingAnchor,
                 constant: -30
             ).isActive = true
-        
     }
     
     @objc private func sheduleTapped() {
@@ -198,6 +293,14 @@ final class NewTrackerModalView: UIViewController {
     }
     
     @objc private func updateCreateButton() {
+        guard let emojiIndex = selectedEmojiIndex, let colorIndex = selectedColorIndex else { return }
+        let tracker = Tracker(
+            id: UUID(),
+            name: nameTextField.text ?? "",
+            color: colors[colorIndex],
+            emoji: emojis[emojiIndex],
+            schedule: selectedDays
+        )
         let name = (nameTextField.text ?? "").trimmingCharacters(in: .whitespaces)
         let isReady = !name.isEmpty && !selectedDays.isEmpty
         createButton.isEnabled = isReady
@@ -208,12 +311,32 @@ final class NewTrackerModalView: UIViewController {
         let tracker = Tracker(
             id: UUID(),
             name: nameTextField.text ?? "",
-            color: .systemGreen,   // временно, цвета на этом экране нет
-            emoji: "🙂",           // временно
+            color: .systemGreen,    
+            emoji: "🙂",           
             schedule: selectedDays
         )
         delegate?.didCreateTracker(tracker)
         dismiss(animated: true)
+    }
+    
+    // MARK: setupScrollView
+    private func setupScrollView() {
+        view.addSubview(scrollView)
+        scrollView.addSubview(contentView)
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: createTrackerStackView.topAnchor, constant: -16),
+
+            contentView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            contentView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor)
+        ])
     }
 }
 
@@ -228,6 +351,40 @@ extension NewTrackerModalView: UITextFieldDelegate {
 extension NewTrackerModalView: SheduleDelegate {
     func didSelectSchedule(_ days: [Weekday]) {
         selectedDays = days
+        updateCreateButton()
+    }
+}
+
+extension NewTrackerModalView: UICollectionViewDataSource, UICollectionViewDelegate {
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        collectionView === emojiCollection ? emojis.count : colors.count
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        if collectionView === emojiCollection {
+            guard let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: EmojiCell.identifier, for: indexPath) as? EmojiCell
+            else { return UICollectionViewCell() }
+            cell.configure(emoji: emojis[indexPath.item],
+                           isChosen: indexPath.item == selectedEmojiIndex)
+            return cell
+        } else {
+            guard let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: ColorCell.identifier, for: indexPath) as? ColorCell
+            else { return UICollectionViewCell() }
+            cell.configure(color: colors[indexPath.item],
+                           isChosen: indexPath.item == selectedColorIndex)
+            return cell
+        }
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        if collectionView === emojiCollection {
+            selectedEmojiIndex = indexPath.item
+        } else {
+            selectedColorIndex = indexPath.item
+        }
+        collectionView.reloadData()
         updateCreateButton()
     }
 }
