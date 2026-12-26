@@ -12,6 +12,8 @@ final class TabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        guard UIApplication.shared.delegate is AppDelegate else { return }
+        
         let appearance = UITabBarAppearance()
         let trackerVC = TrackersViewController()
         let statisticVC = StatisticViewController()
