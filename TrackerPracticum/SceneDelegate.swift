@@ -14,8 +14,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = (scene as? UIWindowScene) else { return }
+
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = TabBarController()
+
+        do {
+            let categoryStore = try TrackerCategoryStore()
+            window?.rootViewController = TabBarController(categoryStore: categoryStore)
+        } catch {
+            print("Не удалось создать хранилище категорий: \(error)")
+            return
+        }
+
         window?.makeKeyAndVisible()
     }
 

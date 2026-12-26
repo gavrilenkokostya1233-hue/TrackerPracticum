@@ -9,13 +9,26 @@ import UIKit
 import Foundation
 
 final class TabBarController: UITabBarController {
+    
+    let categoryStore: TrackerCategoryStore
+    
+    init(categoryStore: TrackerCategoryStore) {
+        self.categoryStore = categoryStore
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        return nil
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
         guard UIApplication.shared.delegate is AppDelegate else { return }
         
+        
         let appearance = UITabBarAppearance()
-        let trackerVC = TrackersViewController()
+        let trackerVC = TrackersViewController(categoryStore: categoryStore)
         let statisticVC = StatisticViewController()
         let trackerNav = UINavigationController(rootViewController: trackerVC)
         
@@ -33,9 +46,13 @@ final class TabBarController: UITabBarController {
             selectedImage: nil
         )
         
+        
         appearance.configureWithOpaqueBackground()
         appearance.shadowColor = .systemGray4
         tabBar.standardAppearance = appearance
         tabBar.scrollEdgeAppearance = appearance
+        
+        
     }
+    
 }

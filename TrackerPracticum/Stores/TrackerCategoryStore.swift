@@ -10,6 +10,7 @@ import UIKit
 
 enum TrackerCategoryStoreError: Error {
     case decodingErrorInvalidTitle
+    case appDelegateNotFound
 }
 
 struct TrackerCategoryStoreUpdate {
@@ -33,7 +34,7 @@ protocol TrackerCategoryStoreDelegate: AnyObject {
 
 final class TrackerCategoryStore: NSObject {
     private let context: NSManagedObjectContext
-    private var fetchedResultsController: NSFetchedResultsController<TrackerCategoryCoreData>!
+    private let fetchedResultsController: NSFetchedResultsController<TrackerCategoryCoreData>
 
     weak var delegate: TrackerCategoryStoreDelegate?
 
@@ -42,14 +43,18 @@ final class TrackerCategoryStore: NSObject {
     private var updatedIndexes: IndexSet?
     private var movedIndexes: Set<TrackerCategoryStoreUpdate.Move>?
 
-    override convenience init() {
-        let context = (UIApplication.shared.delegate as! AppDelegate).persistentContainer.viewContext
-        try! self.init(context: context)
-    }
+    convenience init(useDefaultContext: Bool = true) throws {
+        guard useDefaultContext,
+              let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
+            throw TrackerCategoryStoreError.appDelegateNotFound
+        }
 
+        let context = appDelegate.persistentContainer.viewContext
+        try self.init(context: context)
+    }
+    
     init(context: NSManagedObjectContext) throws {
         self.context = context
-        super.init()
 
         let fetchRequest = TrackerCategoryCoreData.fetchRequest()
         fetchRequest.sortDescriptors = [
@@ -62,8 +67,12 @@ final class TrackerCategoryStore: NSObject {
             sectionNameKeyPath: nil,
             cacheName: nil
         )
-        controller.delegate = self
+
         self.fetchedResultsController = controller
+
+        super.init()
+
+        controller.delegate = self
         try controller.performFetch()
     }
 

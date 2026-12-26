@@ -12,7 +12,7 @@ final class TrackersViewController: UIViewController, UICollectionViewDelegateFl
     private let collectionViewTrackers = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
 
     private let trackerStore = TrackerStore()
-    private let categoryStore = TrackerCategoryStore()
+    private let categoryStore: TrackerCategoryStore
     private let recordStore = TrackerRecordStore()
 
     private var currentDate = Date()
@@ -34,6 +34,15 @@ final class TrackersViewController: UIViewController, UICollectionViewDelegateFl
         arrangedSubviews: [imageStarView, descriptionLabel]
     )
     let datePicker = UIDatePicker()
+    
+    init(categoryStore: TrackerCategoryStore) {
+        self.categoryStore = categoryStore
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        return nil
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
