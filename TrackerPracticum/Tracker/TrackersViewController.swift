@@ -135,7 +135,7 @@ final class TrackersViewController: UIViewController, UICollectionViewDelegateFl
         collectionViewTrackers.delegate = self
         collectionViewTrackers.dataSource = self
     }
-    
+
     // MARK: applyDateContainerStyle
     private func applyDateContainerStyle() {
         if #available(iOS 26.0, *) {

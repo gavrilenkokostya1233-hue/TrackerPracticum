@@ -37,6 +37,5 @@ final class TabBarController: UITabBarController {
         appearance.shadowColor = .systemGray4
         tabBar.standardAppearance = appearance
         tabBar.scrollEdgeAppearance = appearance
-    
     }
 }

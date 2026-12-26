@@ -144,8 +144,8 @@ final class NewTrackerModalView: UIViewController {
         let categoryArrow = setupArrow()
         var categoryConfig = UIButton.Configuration.plain()
         var sheduleConfig = UIButton.Configuration.plain()
-        
         contentView.addSubview(settingsStackView)
+
         sheduleButton.addSubview(separatorLabel)
         categoryButton.addSubview(categoryArrow)
         sheduleButton.addSubview(sheduleArrow)
@@ -186,6 +186,7 @@ final class NewTrackerModalView: UIViewController {
             ).isActive = true
         settingsStackView.trailingAnchor
             .constraint(equalTo: contentView.trailingAnchor, constant: -16).isActive = true 
+
         sheduleButton.heightAnchor
             .constraint(equalToConstant: 75).isActive = true
         categoryButton.heightAnchor.constraint(equalToConstant: 75).isActive = true 
@@ -284,6 +285,7 @@ final class NewTrackerModalView: UIViewController {
         nameTextField.placeholder = "Введите название трекера"
         nameTextField.backgroundColor = .systemGray6
         nameTextField.layer.cornerRadius = 16
+
         nameTextField.leftView = leftContainer
         nameTextField.leftViewMode = .always
         nameTextField.topAnchor
@@ -294,12 +296,12 @@ final class NewTrackerModalView: UIViewController {
         nameTextField.leadingAnchor
             .constraint(
                 equalTo: contentView.leadingAnchor,
-                constant: 30
+                constant: 16
             ).isActive = true
         nameTextField.trailingAnchor
             .constraint(
                 equalTo: contentView.trailingAnchor,
-                constant: -30
+                constant: -16
             ).isActive = true
         nameTextField.heightAnchor.constraint(equalToConstant: 75).isActive = true
     }
