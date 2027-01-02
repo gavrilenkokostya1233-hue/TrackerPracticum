@@ -39,6 +39,10 @@ final class NewTrackerModalView: UIViewController {
     
     weak var delegate: NewTrackerDelegate?
     private var selectedDays: [Weekday] = []
+    private var selectedCategoryTitle: String?
+    private var categoryStore: TrackerCategoryStore?
+    private var trackerStore: TrackerStore?
+
     private let createButton = UIButton()
     private let cancelButton = UIButton()
     private let categoryButton = UIButton()
@@ -56,6 +60,11 @@ final class NewTrackerModalView: UIViewController {
         arrangedSubviews: [categoryButton, sheduleButton])
     lazy var createTrackerStackView = UIStackView(
         arrangedSubviews: [cancelButton, createButton])
+
+    func configure(categoryStore: TrackerCategoryStore, trackerStore: TrackerStore) {
+        self.categoryStore = categoryStore
+        self.trackerStore = trackerStore
+    }
     
     // MARK: ViewDidLoad
     override func viewDidLoad() {
@@ -72,9 +81,9 @@ final class NewTrackerModalView: UIViewController {
         setupSelectionCollections()
         createButton.isEnabled = false
         nameTextField.addTarget(self, action: #selector(updateCreateButton), for: .editingChanged)
+        categoryButton.addTarget(self, action: #selector(categoryTapped), for: .touchUpInside)
         sheduleButton.addTarget(self, action: #selector(sheduleTapped), for: .touchUpInside)
         createButton.addTarget(self, action: #selector(createTapped), for: .touchUpInside)
-        
     }
     
     @objc private func didTapDone() {
@@ -112,114 +121,75 @@ final class NewTrackerModalView: UIViewController {
         createButton.backgroundColor = .lightGray
         createButton.layer.cornerRadius = 16
         cancelButton.layer.cornerRadius = 16
-        cancelButton
-            .addTarget(
-                self,
-                action: #selector(cancelTapped),
-                for: .touchUpInside
-            )
+        cancelButton.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         
-        
-        createTrackerStackView.bottomAnchor
-            .constraint(
-                equalTo: view.safeAreaLayoutGuide.bottomAnchor,
-                constant: 0
-            ).isActive = true
-        createTrackerStackView.trailingAnchor
-            .constraint(
-                equalTo: view.trailingAnchor,
-                constant: -16
-            ).isActive = true
-        createTrackerStackView.leadingAnchor
-            .constraint(equalTo: view.leadingAnchor, constant: 16).isActive = true
-        createTrackerStackView.heightAnchor
-            .constraint(equalToConstant: 60).isActive = true
-        
-        
+        NSLayoutConstraint.activate([
+            createTrackerStackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            createTrackerStackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            createTrackerStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            createTrackerStackView.heightAnchor.constraint(equalToConstant: 60)
+        ])
     }
     
-    //MARK: setupSettingStackView
+    // MARK: setupSettingStackView
     private func setupSettingStackView() {
-        let sheduleArrow = setupArrow()
-        let categoryArrow = setupArrow()
-        var categoryConfig = UIButton.Configuration.plain()
-        var sheduleConfig = UIButton.Configuration.plain()
-        contentView.addSubview(settingsStackView)
+            let sheduleArrow = setupArrow()
+            let categoryArrow = setupArrow()
+            var categoryConfig = UIButton.Configuration.plain()
+            var sheduleConfig = UIButton.Configuration.plain()
+            contentView.addSubview(settingsStackView)
 
-        sheduleButton.addSubview(separatorLabel)
-        categoryButton.addSubview(categoryArrow)
-        sheduleButton.addSubview(sheduleArrow)
-        settingsStackView.translatesAutoresizingMaskIntoConstraints = false
-        settingsStackView.axis = .vertical
-        settingsStackView.backgroundColor = UIColor(white: 0.95, alpha: 1.0)
-        settingsStackView.clipsToBounds = true
-        settingsStackView.layer.cornerRadius = 12
-        categoryConfig.title = "Категория"
-        categoryConfig.baseForegroundColor = .black
-        categoryConfig.contentInsets = NSDirectionalEdgeInsets(
-            top: 0,
-            leading: 16,
-            bottom: 0,
-            trailing: 16
-        )
-        sheduleConfig.title = "Расписание"
-        sheduleConfig.baseForegroundColor = .black
-        sheduleConfig.contentInsets = NSDirectionalEdgeInsets(
-            top: 0,
-            leading: 16,
-            bottom: 0,
-            trailing: 16
-        )
-        sheduleButton.configuration = sheduleConfig
-        categoryButton.configuration = categoryConfig
-        sheduleButton.contentHorizontalAlignment = .leading
-        categoryButton.contentHorizontalAlignment = .leading
-        settingsStackView.topAnchor
-            .constraint(
-                equalTo: nameTextField.bottomAnchor,
-                constant: 24
-            ).isActive = true
-        settingsStackView.leadingAnchor
-            .constraint(
-                equalTo: contentView.leadingAnchor,
-                constant: 16
-            ).isActive = true
-        settingsStackView.trailingAnchor
-            .constraint(equalTo: contentView.trailingAnchor, constant: -16).isActive = true 
+            sheduleButton.addSubview(separatorLabel)
+            categoryButton.addSubview(categoryArrow)
+            sheduleButton.addSubview(sheduleArrow)
+            settingsStackView.translatesAutoresizingMaskIntoConstraints = false
+            settingsStackView.axis = .vertical
+            settingsStackView.backgroundColor = UIColor(white: 0.95, alpha: 1.0)
+            settingsStackView.clipsToBounds = true
+            settingsStackView.layer.cornerRadius = 12
 
-        sheduleButton.heightAnchor
-            .constraint(equalToConstant: 75).isActive = true
-        categoryButton.heightAnchor.constraint(equalToConstant: 75).isActive = true 
-        
-        categoryArrow.centerYAnchor
-            .constraint(
-                equalTo: categoryButton.centerYAnchor,
-                constant: 0
-            ).isActive = true
-        categoryArrow.trailingAnchor.constraint(equalTo: categoryButton.trailingAnchor, constant: -16).isActive = true
-        sheduleArrow.centerYAnchor
-            .constraint(equalTo: sheduleButton.centerYAnchor, constant: 0).isActive = true
-        sheduleArrow.trailingAnchor
-            .constraint(
-                equalTo: sheduleButton.trailingAnchor,
-                constant: -16
-            ).isActive = true
-        separatorLabel.trailingAnchor
-            .constraint(
-                equalTo: sheduleButton.trailingAnchor,
-                constant: -16
-            ).isActive = true
-        separatorLabel.leadingAnchor
-            .constraint(
-                equalTo: sheduleButton.leadingAnchor,
-                constant: 16
-            ).isActive = true
-        separatorLabel.topAnchor
-            .constraint(equalTo: sheduleButton.topAnchor).isActive = true
-        separatorLabel.heightAnchor
-            .constraint(equalToConstant: 1).isActive = true
-        
-    }
+            categoryConfig.title = "Категория"
+            categoryConfig.subtitle = selectedCategoryTitle
+            categoryConfig.baseForegroundColor = .black
+            categoryConfig.titleAlignment = .leading
+            categoryConfig.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+                var outgoing = incoming
+                outgoing.font = UIFont.systemFont(ofSize: 17, weight: .regular)
+                outgoing.foregroundColor = UIColor.secondaryLabel
+                outgoing.underlineStyle = []
+                return outgoing
+            }
+            categoryConfig.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
+
+            sheduleConfig.title = "Расписание"
+            sheduleConfig.baseForegroundColor = .black
+            sheduleConfig.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
+
+            sheduleButton.configuration = sheduleConfig
+            categoryButton.configuration = categoryConfig
+            sheduleButton.contentHorizontalAlignment = .leading
+            categoryButton.contentHorizontalAlignment = .leading
+
+            NSLayoutConstraint.activate([
+                settingsStackView.topAnchor.constraint(equalTo: nameTextField.bottomAnchor, constant: 24),
+                settingsStackView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+                settingsStackView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+
+                sheduleButton.heightAnchor.constraint(equalToConstant: 75),
+                categoryButton.heightAnchor.constraint(equalToConstant: 75),
+
+                categoryArrow.centerYAnchor.constraint(equalTo: categoryButton.centerYAnchor),
+                categoryArrow.trailingAnchor.constraint(equalTo: categoryButton.trailingAnchor, constant: -16),
+
+                sheduleArrow.centerYAnchor.constraint(equalTo: sheduleButton.centerYAnchor),
+                sheduleArrow.trailingAnchor.constraint(equalTo: sheduleButton.trailingAnchor, constant: -16),
+
+                separatorLabel.trailingAnchor.constraint(equalTo: sheduleButton.trailingAnchor, constant: -16),
+                separatorLabel.leadingAnchor.constraint(equalTo: sheduleButton.leadingAnchor, constant: 16),
+                separatorLabel.topAnchor.constraint(equalTo: sheduleButton.topAnchor),
+                separatorLabel.heightAnchor.constraint(equalToConstant: 1)
+            ])
+        }
     
     private func makeCollection() -> UICollectionView {
         let layout = UICollectionViewFlowLayout()
@@ -251,59 +221,75 @@ final class NewTrackerModalView: UIViewController {
 
         NSLayoutConstraint.activate([
             emojiTitleLabel.topAnchor.constraint(equalTo: settingsStackView.bottomAnchor, constant: 32),
-            emojiTitleLabel.leadingAnchor
-                .constraint(equalTo: contentView.leadingAnchor, constant: 30),
+            emojiTitleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 30),
 
             emojiCollection.topAnchor.constraint(equalTo: emojiTitleLabel.bottomAnchor, constant: 16),
-            emojiCollection.leadingAnchor
-                .constraint(equalTo: contentView.leadingAnchor, constant: 23),
-            emojiCollection.trailingAnchor
-                .constraint(equalTo: contentView.trailingAnchor, constant: -23),
+            emojiCollection.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 23),
+            emojiCollection.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -23),
             emojiCollection.heightAnchor.constraint(equalToConstant: 156),
 
             colorTitleLabel.topAnchor.constraint(equalTo: emojiCollection.bottomAnchor, constant: 24),
-            colorTitleLabel.leadingAnchor
-                .constraint(equalTo: contentView.leadingAnchor, constant: 32),
+            colorTitleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 32),
 
             colorCollection.topAnchor.constraint(equalTo: colorTitleLabel.bottomAnchor, constant: 16),
             colorCollection.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
-            colorCollection.leadingAnchor
-                .constraint(equalTo: contentView.leadingAnchor, constant: 23),
-            colorCollection.trailingAnchor
-                .constraint(equalTo: contentView.trailingAnchor, constant: -23),
+            colorCollection.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 23),
+            colorCollection.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -23),
             colorCollection.heightAnchor.constraint(equalToConstant: 156)
         ])
     }
     
-    //MARK: setupNameTextField
+    // MARK: setupNameTextField
     private func setupNameTextField() {
-        let leftContainer = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
-        nameTextField.frame = CGRect(x: 12, y: 0, width: 18, height: 36)
-        nameTextField.addSubview(leftContainer)
+        let leftContainer = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 10))
         contentView.addSubview(nameTextField)
         nameTextField.translatesAutoresizingMaskIntoConstraints = false
         nameTextField.placeholder = "Введите название трекера"
         nameTextField.backgroundColor = .systemGray6
         nameTextField.layer.cornerRadius = 16
-
         nameTextField.leftView = leftContainer
         nameTextField.leftViewMode = .always
-        nameTextField.topAnchor
-            .constraint(
-                equalTo: contentView.topAnchor,
-                constant: 24
-            ).isActive = true
-        nameTextField.leadingAnchor
-            .constraint(
-                equalTo: contentView.leadingAnchor,
-                constant: 16
-            ).isActive = true
-        nameTextField.trailingAnchor
-            .constraint(
-                equalTo: contentView.trailingAnchor,
-                constant: -16
-            ).isActive = true
-        nameTextField.heightAnchor.constraint(equalToConstant: 75).isActive = true
+
+        NSLayoutConstraint.activate([
+            nameTextField.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 24),
+            nameTextField.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            nameTextField.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            nameTextField.heightAnchor.constraint(equalToConstant: 75)
+        ])
+    }
+
+    @objc private func categoryTapped() {
+        do {
+            let resolvedCategoryStore = try categoryStore ?? TrackerCategoryStore()
+            let resolvedTrackerStore = try trackerStore ?? TrackerStore()
+            categoryStore = resolvedCategoryStore
+            trackerStore = resolvedTrackerStore
+
+            let viewModel = CategoriesViewModel(
+                categoryStore: resolvedCategoryStore,
+                trackerStore: resolvedTrackerStore,
+                selectedCategoryTitle: selectedCategoryTitle
+            )
+
+            let vc = CategoriesViewController()
+            vc.initialize(viewModel: viewModel)
+            vc.onCategorySelected = { [weak self] selectedTitle in
+                guard let self else { return }
+                self.selectedCategoryTitle = selectedTitle
+                var config = self.categoryButton.configuration
+                config?.subtitle = selectedTitle
+                self.categoryButton.configuration = config
+                self.updateCreateButton()
+            }
+
+            if let navigationController {
+                navigationController.pushViewController(vc, animated: true)
+            } else {
+                present(vc, animated: true)
+            }
+        } catch {
+            print("Не удалось открыть категории: \(error)")
+        }
     }
     
     @objc private func sheduleTapped() {
@@ -314,9 +300,12 @@ final class NewTrackerModalView: UIViewController {
     }
     
     @objc private func updateCreateButton() {
-        guard selectedEmojiIndex != nil, selectedColorIndex != nil else { return }
-        let name = (nameTextField.text ?? "").trimmingCharacters(in: .whitespaces)
-        let isReady = !name.isEmpty && !selectedDays.isEmpty
+        let name = (nameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let isReady = !name.isEmpty
+            && !selectedDays.isEmpty
+            && selectedCategoryTitle != nil
+            && selectedEmojiIndex != nil
+            && selectedColorIndex != nil
         createButton.isEnabled = isReady
         createButton.backgroundColor = isReady ? .black : .lightGray
     }
@@ -325,8 +314,8 @@ final class NewTrackerModalView: UIViewController {
         let tracker = Tracker(
             id: UUID(),
             name: nameTextField.text ?? "",
-            color: colors[selectedColorIndex ?? 1],    
-            emoji: emojis[selectedEmojiIndex ?? 1],           
+            color: colors[selectedColorIndex ?? 1],
+            emoji: emojis[selectedEmojiIndex ?? 1],
             schedule: selectedDays
         )
         delegate?.didCreateTracker(tracker)
@@ -363,7 +352,7 @@ extension NewTrackerModalView: UITextFieldDelegate {
     
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         textField.resignFirstResponder()
-        return true 
+        return true
     }
 }
 
@@ -389,8 +378,11 @@ extension NewTrackerModalView: UICollectionViewDataSource, UICollectionViewDeleg
             return cell
         } else {
             guard let cell = collectionView.dequeueReusableCell(
-                withReuseIdentifier: ColorCell.identifier, for: indexPath) as? ColorCell
-            else { return UICollectionViewCell() }
+                withReuseIdentifier: ColorCell.identifier,
+                for: indexPath
+            ) as? ColorCell else {
+                return UICollectionViewCell()
+            }
             cell.configure(color: colors[indexPath.item],
                            isChosen: indexPath.item == selectedColorIndex)
             return cell
@@ -407,4 +399,3 @@ extension NewTrackerModalView: UICollectionViewDataSource, UICollectionViewDeleg
         updateCreateButton()
     }
 }
-
