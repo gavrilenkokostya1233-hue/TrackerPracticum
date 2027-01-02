@@ -33,17 +33,29 @@
 		B54A629F3090C51C0069257F /* Exceptions for "TrackerPracticum" folder in "TrackerPracticum" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				CoreData/TrackerPracticumModel.xcdatamodeld,
 				Info.plist,
 			);
 			target = B54A62783090C51B0069257F /* TrackerPracticum */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		B5B153B530E937CA00B2E91A /* Exceptions for "TrackerPracticum" folder in "Compile Sources" phase from "TrackerPracticum" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = B54A62753090C51B0069257F /* Sources */;
+			membershipExceptions = (
+				CoreData/TrackerPracticumModel.xcdatamodeld,
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B54A627B3090C51B0069257F /* TrackerPracticum */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				B54A629F3090C51C0069257F /* Exceptions for "TrackerPracticum" folder in "TrackerPracticum" target */,
+				B5B153B530E937CA00B2E91A /* Exceptions for "TrackerPracticum" folder in "Compile Sources" phase from "TrackerPracticum" target */,
 			);
 			path = TrackerPracticum;
 			sourceTree = "<group>";
